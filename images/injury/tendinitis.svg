@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="Tendinitis placeholder">
+  <defs>
+    <radialGradient id="g" cx="55%" cy="45%" r="60%"><stop offset="0" stop-color="#ff6a00" stop-opacity=".35"/><stop offset=".45" stop-color="#ff4d00" stop-opacity=".12"/><stop offset="1" stop-color="#0a0a0f" stop-opacity="1"/></radialGradient>
+    <linearGradient id="line" x1="0" x2="1"><stop stop-color="#ff4d00"/><stop offset="1" stop-color="#ffb36b"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <rect width="1200" height="800" fill="#0a0a0f"/>
+  <rect width="1200" height="800" fill="url(#g)"/>
+  <g opacity=".22" stroke="#fff" stroke-width="1">
+    <path d="M80 650 C260 540 340 360 500 290 C690 205 780 370 1120 110" fill="none"/>
+    <path d="M180 725 C360 590 420 450 575 362 C740 270 870 390 1070 230" fill="none"/>
+    <path d="M40 520 C265 455 395 250 605 200 C820 148 925 220 1160 72" fill="none"/>
+  </g>
+  <g filter="url(#glow)">
+    <path d="M710 140 C660 240 620 335 600 420 C580 505 520 590 455 675" fill="none" stroke="url(#line)" stroke-width="34" stroke-linecap="round" opacity=".88"/>
+    <path d="M672 180 C635 282 610 360 594 440 C581 506 535 575 480 650" fill="none" stroke="#fff3e8" stroke-width="6" stroke-linecap="round" opacity=".65"/>
+  </g>
+  <circle cx="600" cy="420" r="92" fill="none" stroke="#ff4d00" stroke-width="2" opacity=".55"/>
+  <circle cx="600" cy="420" r="145" fill="none" stroke="#ff4d00" stroke-width="1" opacity=".22"/>
+  <text x="70" y="95" fill="#ffffff" font-family="Arial, sans-serif" font-size="42" font-weight="700">Tendinitis</text>
+  <text x="74" y="140" fill="#ff8c42" font-family="Arial, sans-serif" font-size="20" letter-spacing="6">ACHILLES TENDON PLACEHOLDER</text>
+</svg>

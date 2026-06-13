@@ -1,0 +1,1909 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achilles Tendon · 运动的力始于此处</title>
+
+  <!--
+    Junior Designer Notes
+    Assumptions:
+    1. 比赛展示以桌面端 Chrome/Edge 为主，因此优先做 1440px+ 的沉浸式大屏体验。
+    2. 真实解剖图/运动员图暂未提供，当前使用 images/ 下的诚实 SVG placeholder；用户替换同路径文件即可升级质感。
+    3. 视觉参考 Nanfu Global / Apple / Tesla，但不复制具体品牌资产；采用黑底、橙红能量、产品发布片式滚动叙事。
+    4. 页面为纯静态文件，GSAP 通过 CDN 加载；若 CDN 不可用，核心内容仍可滚动阅读。
+    Reasoning:
+    - 这不是医院官网，而是「跟腱作为人体运动引擎」的发布片。
+    - 关键视觉锚点是：能量沿跟腱传递、数据剧场、横向损伤时间轴、电影化开场。
+    Placeholders:
+    - 所有 SVG placeholder 后续可替换为同名 PNG/WebP/JPG；CSS 已按透明模型/暗底图优化。
+  -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+  <style>
+    :root {
+      --bg-primary: #0a0a0f;
+      --bg-elevated: #101017;
+      --bg-card: #1a1a2e;
+      --accent: #ff4d00;
+      --accent-warm: #ff8c42;
+      --accent-soft: rgba(255, 77, 0, .14);
+      --text-primary: #ffffff;
+      --text-secondary: #cccccc;
+      --text-muted: #888888;
+      --text-dim: #666666;
+      --border-subtle: rgba(255, 255, 255, .08);
+      --border-hot: rgba(255, 77, 0, .42);
+      --font-title: 'Inter', 'Noto Sans SC', sans-serif;
+      --font-body: 'Noto Sans SC', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; background: var(--bg-primary); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text-primary);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 77, 0, .11), transparent 32rem),
+        radial-gradient(circle at 86% 18%, rgba(255, 140, 66, .06), transparent 24rem),
+        linear-gradient(180deg, #050507 0%, var(--bg-primary) 32%, #07070c 100%);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    body.is-locked { overflow: hidden; }
+
+    ::selection { background: rgba(255, 77, 0, .38); color: #fff; }
+
+    .grain,
+    .ambient-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .grain {
+      opacity: .12;
+      mix-blend-mode: soft-light;
+      background-image:
+        repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,.02) 0 1px, transparent 1px 4px);
+    }
+    .ambient-canvas { opacity: .8; }
+
+    .site-nav {
+      position: fixed;
+      top: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      width: min(calc(100vw - 48px), 1180px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 999px;
+      background: rgba(6, 6, 10, .52);
+      backdrop-filter: blur(18px);
+      box-shadow: 0 18px 60px rgba(0,0,0,.34);
+    }
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-title);
+      font-weight: 900;
+      letter-spacing: .08em;
+      font-size: 12px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.92);
+    }
+    .brand-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff 0 10%, var(--accent-warm) 16%, var(--accent) 42%, rgba(255,77,0,.1) 72%);
+      box-shadow: 0 0 24px rgba(255,77,0,.75);
+    }
+    .nav-links { display: flex; align-items: center; gap: 16px; }
+    .nav-links a {
+      color: rgba(255,255,255,.62);
+      text-decoration: none;
+      font-size: 12px;
+      letter-spacing: .04em;
+      transition: color .22s ease;
+    }
+    .nav-links a:hover { color: #fff; }
+
+    main { position: relative; z-index: 2; }
+    section {
+      position: relative;
+      min-height: 100vh;
+      padding: 120px 28px;
+      overflow: clip;
+    }
+    .section-inner {
+      width: min(var(--max), 100%);
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--accent-warm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: .32em;
+      text-transform: uppercase;
+    }
+    h1, h2, h3, p { text-wrap: pretty; }
+    h1, h2, h3 {
+      margin: 0;
+      font-family: var(--font-title);
+      font-weight: 900;
+      line-height: .92;
+      letter-spacing: -.075em;
+    }
+    h1 { font-size: clamp(72px, 11vw, 168px); }
+    h2 { font-size: clamp(52px, 8vw, 118px); }
+    h3 { font-size: clamp(26px, 3.2vw, 48px); letter-spacing: -.045em; }
+    .lead {
+      max-width: 620px;
+      margin: 24px 0 0;
+      color: var(--text-secondary);
+      font-size: clamp(18px, 2vw, 24px);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+    .accent { color: var(--accent); text-shadow: 0 0 34px rgba(255,77,0,.45); }
+    .muted { color: var(--text-muted); }
+
+    .energy-line {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 1px;
+      height: 100%;
+      background: linear-gradient(180deg, transparent, rgba(255,77,0,.32), transparent);
+      opacity: .35;
+      transform: translateX(-50%);
+    }
+
+    /* Opening */
+    .opening {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #000;
+      overflow: hidden;
+      transition: opacity .9s ease, visibility .9s ease;
+    }
+    .opening.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .opening-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      background: #000;
+    }
+    .opening-skip {
+      position: absolute;
+      right: 34px;
+      bottom: 30px;
+      z-index: 4;
+      border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.68);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-family: var(--font-mono);
+      letter-spacing: .08em;
+      cursor: pointer;
+      transition: all .2s ease;
+    }
+    .opening-skip:hover { color: #fff; border-color: rgba(255,77,0,.8); box-shadow: 0 0 24px rgba(255,77,0,.25); }
+    .tunnel-canvas { position: absolute; inset: 0; z-index: 2; opacity: .75; pointer-events: none; }
+
+    /* Hero */
+    #act-2-hero {
+      display: grid;
+      place-items: center;
+      padding-top: 130px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.05fr;
+      gap: min(7vw, 92px);
+      align-items: center;
+    }
+    .hero-title small {
+      display: block;
+      margin-top: 22px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      font-size: clamp(14px, 1.4vw, 18px);
+      letter-spacing: .28em;
+    }
+    .hero-model-wrap {
+      position: relative;
+      min-height: 620px;
+      perspective: 1000px;
+      cursor: grab;
+      isolation: isolate;
+    }
+    .hero-model-wrap:active { cursor: grabbing; }
+    .hero-model {
+      position: absolute;
+      inset: -2% 0 7% 0;
+      border-radius: 42px;
+      background:
+        radial-gradient(circle at 50% 48%, rgba(255,77,0,.25), transparent 24%),
+        linear-gradient(145deg, rgba(255,255,255,.05), rgba(255,255,255,.01));
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 30px 120px rgba(0,0,0,.52);
+      transform-style: preserve-3d;
+      transition: transform .18s ease-out;
+      overflow: hidden;
+    }
+    .hero-model img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .95;
+      filter: saturate(1.25) contrast(1.14) brightness(1.05);
+      transform: translateZ(50px) scale(1.04);
+    }
+    .hero-model::before,
+    .hero-model::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+    }
+    .hero-model::before {
+      background: radial-gradient(ellipse at 55% 50%, rgba(255, 77, 0, .65), transparent 20%, transparent 100%);
+      animation: tendonPulse 2.8s ease-in-out infinite;
+    }
+    .hero-model::after {
+      background: linear-gradient(120deg, transparent 0 35%, rgba(255,255,255,.16) 50%, transparent 65%);
+      transform: translateX(-120%);
+      animation: glassSweep 5.8s ease-in-out infinite;
+    }
+    .orbital-ring {
+      position: absolute;
+      inset: 16% 4% 9% 7%;
+      border: 1px solid rgba(255,77,0,.24);
+      border-radius: 50%;
+      transform: rotate(-18deg) translateZ(80px);
+      box-shadow: 0 0 50px rgba(255,77,0,.12);
+    }
+    .model-label {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      z-index: 3;
+      padding: 10px 12px;
+      border-radius: 14px;
+      color: rgba(255,255,255,.82);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      background: rgba(0,0,0,.46);
+      border: 1px solid rgba(255,255,255,.1);
+      backdrop-filter: blur(12px);
+    }
+    @keyframes tendonPulse {
+      0%, 100% { opacity: .42; filter: blur(0); }
+      50% { opacity: 1; filter: blur(6px); }
+    }
+    @keyframes glassSweep {
+      0%, 55% { transform: translateX(-120%); opacity: 0; }
+      72% { opacity: .7; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+
+    /* Cards and stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 58px;
+    }
+    .stat-card,
+    .glass-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      border-radius: 28px;
+      background: linear-gradient(180deg, rgba(26,26,46,.82), rgba(9,9,15,.72));
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 80px rgba(0,0,0,.34);
+    }
+    .stat-card { min-height: 230px; padding: 28px; }
+    .stat-card::before,
+    .glass-card::before,
+    .motion-card::before,
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 30% 0%, rgba(255,77,0,.2), transparent 28rem);
+      opacity: .68;
+      pointer-events: none;
+    }
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: clamp(48px, 7vw, 86px);
+      line-height: 1;
+      color: #fff;
+      letter-spacing: -.06em;
+      text-shadow: 0 0 28px rgba(255,77,0,.34);
+    }
+    .stat-unit { color: var(--accent-warm); font-size: .45em; }
+    .stat-label { margin-top: 22px; color: var(--text-secondary); font-size: 18px; line-height: 1.55; }
+    .stat-label small { display: block; color: var(--text-muted); font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; margin-top: 8px; text-transform: uppercase; }
+    .section-bg-img {
+      position: absolute;
+      right: -13vw;
+      top: 2vh;
+      width: min(70vw, 1040px);
+      opacity: .18;
+      filter: saturate(1.15) contrast(1.08) blur(.15px);
+      transform: rotate(-4deg);
+      pointer-events: none;
+      mix-blend-mode: screen;
+      mask-image: radial-gradient(circle at 55% 50%, #000 0 48%, transparent 78%);
+    }
+
+    /* Force transfer */
+    #act-4-force {
+      min-height: 620vh;
+      padding: 0;
+      overflow: visible;
+    }
+    .force-parallax-pin {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #020204;
+    }
+    .force-sequence-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.18) contrast(1.12) brightness(.86);
+      transform: scale(1.02);
+      will-change: contents;
+    }
+    .force-parallax-pin::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        radial-gradient(circle at 70% 50%, rgba(255,77,0,.18), transparent 28%),
+        linear-gradient(90deg, rgba(0,0,0,.86) 0%, rgba(0,0,0,.58) 34%, rgba(0,0,0,.22) 58%, rgba(0,0,0,.78) 100%),
+        linear-gradient(180deg, rgba(0,0,0,.68), transparent 28%, transparent 66%, rgba(0,0,0,.74));
+      pointer-events: none;
+    }
+    .force-parallax-copy {
+      position: relative;
+      z-index: 2;
+      width: min(var(--max), calc(100vw - 56px));
+      height: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(340px, 520px) 1fr;
+      align-items: center;
+    }
+    .force-copy-stack {
+      position: relative;
+      display: grid;
+      gap: 10px;
+      transform: translateY(-10px);
+      max-height: calc(100vh - 72px);
+      align-content: center;
+    }
+    .force-kicker {
+      color: var(--accent-warm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: .28em;
+      text-transform: uppercase;
+    }
+    .force-parallax-title {
+      margin: 0 0 8px;
+      font-family: var(--font-title);
+      font-size: clamp(38px, 4.8vw, 70px);
+      line-height: .92;
+      font-weight: 900;
+      letter-spacing: -.07em;
+    }
+    .force-step-card {
+      position: relative;
+      padding: 14px 18px 14px 24px;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.34);
+      backdrop-filter: blur(14px);
+      opacity: .34;
+      transform: translateX(-28px) scale(.98);
+      transition: opacity .35s ease, transform .35s ease, border-color .35s ease, background .35s ease, box-shadow .35s ease;
+    }
+    .force-step-card.is-active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      border-color: rgba(255,77,0,.52);
+      background:
+        radial-gradient(circle at 0 50%, rgba(255,77,0,.22), transparent 44%),
+        rgba(8,8,12,.62);
+      box-shadow: 0 24px 80px rgba(0,0,0,.34), 0 0 44px rgba(255,77,0,.12);
+    }
+    .force-step-card::before {
+      content: attr(data-index);
+      position: absolute;
+      left: -10px;
+      top: 20px;
+      color: var(--accent-warm);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .14em;
+      transform: rotate(-90deg);
+      opacity: .8;
+    }
+    .force-step-card h3 {
+      margin: 0;
+      font-size: clamp(21px, 2.1vw, 30px);
+      letter-spacing: -.04em;
+    }
+    .force-step-card p {
+      margin: 8px 0 0;
+      color: rgba(255,255,255,.72);
+      font-size: clamp(13px, 1.08vw, 15.5px);
+      line-height: 1.58;
+    }
+    .force-progress-rail {
+      position: absolute;
+      left: 28px;
+      bottom: 34px;
+      z-index: 3;
+      width: min(360px, calc(100vw - 56px));
+      height: 2px;
+      background: rgba(255,255,255,.14);
+      overflow: hidden;
+    }
+    .force-progress-rail span {
+      display: block;
+      height: 100%;
+      width: var(--force-progress, 0%);
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm), #fff);
+      box-shadow: 0 0 18px rgba(255,77,0,.65);
+      transition: width .08s linear;
+    }
+    .force-frame-label {
+      position: absolute;
+      right: 30px;
+      bottom: 28px;
+      z-index: 3;
+      color: rgba(255,255,255,.58);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .16em;
+    }
+
+    /* Structure */
+    #act-4b-structure {
+      min-height: 620vh;
+      padding: 0;
+      overflow: visible;
+    }
+    .structure-parallax-pin {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #020204;
+    }
+    .structure-sequence-frame {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 6%;
+      width: 112%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      filter: saturate(1.16) contrast(1.12) brightness(.9);
+      transform: none;
+      will-change: contents;
+    }
+    .structure-parallax-pin::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 68% 48%, rgba(255,77,0,.13), transparent 30%),
+        linear-gradient(90deg, rgba(0,0,0,.84) 0%, rgba(0,0,0,.58) 34%, rgba(0,0,0,.16) 62%, rgba(0,0,0,.54) 100%),
+        linear-gradient(180deg, rgba(0,0,0,.52), transparent 36%, rgba(0,0,0,.72));
+    }
+    .structure-copy {
+      position: absolute;
+      left: max(28px, calc((100vw - var(--max)) / 2));
+      top: 96px;
+      z-index: 2;
+      width: min(520px, calc(100vw - 56px));
+    }
+    .structure-copy h2 {
+      font-size: clamp(46px, 6.8vw, 102px);
+      margin-bottom: 24px;
+    }
+    .structure-copy-panel {
+      padding: 22px 24px;
+      border-radius: 26px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.44);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 28px 88px rgba(0,0,0,.32);
+    }
+    .structure-copy-panel p {
+      margin: 0;
+      color: rgba(255,255,255,.74);
+      font-size: clamp(15px, 1.35vw, 18px);
+      line-height: 1.78;
+    }
+    .structure-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 18px;
+    }
+    .structure-tags span {
+      padding: 8px 11px;
+      border-radius: 999px;
+      color: rgba(255,255,255,.72);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.07);
+    }
+    .structure-progress-rail {
+      position: absolute;
+      left: max(28px, calc((100vw - var(--max)) / 2));
+      bottom: 30px;
+      z-index: 3;
+      width: min(360px, calc(100vw - 56px));
+      height: 2px;
+      background: rgba(255,255,255,.14);
+      overflow: hidden;
+    }
+    .structure-progress-rail span {
+      display: block;
+      height: 100%;
+      width: var(--structure-progress, 0%);
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm), #fff);
+      box-shadow: 0 0 18px rgba(255,77,0,.65);
+      transition: width .08s linear;
+    }
+    .structure-frame-label {
+      position: absolute;
+      right: 30px;
+      bottom: 27px;
+      z-index: 3;
+      color: rgba(255,255,255,.58);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .16em;
+    }
+
+    /* Rupture */
+    #act-4c-rupture {
+      min-height: 520vh;
+      padding: 0;
+      overflow: visible;
+    }
+    .rupture-parallax-pin {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #020204;
+    }
+    .rupture-sequence-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.18) contrast(1.16) brightness(.88);
+      transform: scale(1.02);
+      will-change: contents;
+    }
+    .rupture-parallax-pin::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 64% 48%, rgba(255,18,0,.18), transparent 28%),
+        linear-gradient(90deg, rgba(0,0,0,.86) 0%, rgba(0,0,0,.58) 36%, rgba(0,0,0,.2) 62%, rgba(0,0,0,.62) 100%),
+        linear-gradient(180deg, rgba(0,0,0,.5), transparent 34%, rgba(0,0,0,.78));
+    }
+    .rupture-copy {
+      position: absolute;
+      left: max(28px, calc((100vw - var(--max)) / 2));
+      top: 96px;
+      z-index: 2;
+      width: min(540px, calc(100vw - 56px));
+    }
+    .rupture-copy h2 {
+      font-size: clamp(46px, 6.8vw, 102px);
+      margin-bottom: 24px;
+    }
+    .rupture-copy-panel {
+      padding: 22px 24px;
+      border-radius: 26px;
+      border: 1px solid rgba(255,77,0,.18);
+      background: rgba(0,0,0,.48);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 28px 88px rgba(0,0,0,.34), 0 0 42px rgba(255,30,0,.1);
+    }
+    .rupture-copy-panel p {
+      margin: 0;
+      color: rgba(255,255,255,.76);
+      font-size: clamp(15px, 1.35vw, 18px);
+      line-height: 1.78;
+    }
+    .rupture-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 9px;
+      margin-top: 18px;
+    }
+    .rupture-tags span {
+      padding: 8px 11px;
+      border-radius: 999px;
+      color: rgba(255,255,255,.76);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .08em;
+      border: 1px solid rgba(255,77,0,.18);
+      background: rgba(255,77,0,.08);
+    }
+    .rupture-progress-rail {
+      position: absolute;
+      left: max(28px, calc((100vw - var(--max)) / 2));
+      bottom: 30px;
+      z-index: 3;
+      width: min(360px, calc(100vw - 56px));
+      height: 2px;
+      background: rgba(255,255,255,.14);
+      overflow: hidden;
+    }
+    .rupture-progress-rail span {
+      display: block;
+      height: 100%;
+      width: var(--rupture-progress, 0%);
+      background: linear-gradient(90deg, #ff2d00, var(--accent-warm), #fff);
+      box-shadow: 0 0 18px rgba(255,45,0,.65);
+      transition: width .08s linear;
+    }
+    .rupture-frame-label {
+      position: absolute;
+      right: 30px;
+      bottom: 27px;
+      z-index: 3;
+      color: rgba(255,255,255,.58);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .16em;
+    }
+
+    /* Motion */
+    #act-5-motion {
+      min-height: 560vh;
+      padding: 0;
+      overflow: visible;
+    }
+    .motion-parallax-pin {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+      background: #020204;
+    }
+    .motion-sequence-frame {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: saturate(1.18) contrast(1.12) brightness(.88);
+      transform: scale(1.04) translateX(var(--motion-pan, -3%));
+      transition: transform .08s linear;
+      will-change: transform, contents;
+    }
+    .motion-parallax-pin::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 58% 58%, rgba(255,77,0,.16), transparent 30%),
+        linear-gradient(180deg, rgba(0,0,0,.48), transparent 24%, rgba(0,0,0,.68) 100%),
+        linear-gradient(90deg, rgba(0,0,0,.72), transparent 30%, rgba(0,0,0,.44));
+    }
+    .motion-parallax-title {
+      position: absolute;
+      left: max(28px, calc((100vw - var(--max)) / 2));
+      top: 112px;
+      z-index: 2;
+      max-width: 620px;
+    }
+    .motion-parallax-title h2 {
+      font-size: clamp(46px, 7vw, 102px);
+    }
+    .motion-bottom-track {
+      position: absolute;
+      left: 50%;
+      bottom: 46px;
+      z-index: 3;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px;
+      width: min(1120px, calc(100vw - 56px));
+      transform: translateX(-50%);
+    }
+    .motion-step-card {
+      position: relative;
+      overflow: hidden;
+      padding: 20px 18px;
+      min-height: 128px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.42);
+      backdrop-filter: blur(16px);
+      opacity: .28;
+      transform: translateY(24px) scale(.97);
+      transition: opacity .35s ease, transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+    }
+    .motion-step-card.is-active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      border-color: rgba(255,77,0,.58);
+      box-shadow: 0 24px 70px rgba(0,0,0,.38), 0 0 34px rgba(255,77,0,.16);
+    }
+    .motion-step-card h3 {
+      margin: 0;
+      font-size: clamp(24px, 2.4vw, 34px);
+      letter-spacing: -.04em;
+    }
+    .motion-step-card .motion-en {
+      margin-top: 6px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .motion-step-card .motion-load {
+      margin-top: 16px;
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: clamp(30px, 3.6vw, 48px);
+      line-height: 1;
+      letter-spacing: -.07em;
+      text-shadow: 0 0 30px rgba(255,77,0,.32);
+    }
+    .motion-step-card .motion-load span {
+      color: var(--accent-warm);
+      font-size: .34em;
+      letter-spacing: 0;
+    }
+    .motion-progress-rail {
+      position: absolute;
+      left: max(28px, calc((100vw - var(--max)) / 2));
+      bottom: 24px;
+      z-index: 3;
+      width: min(360px, calc(100vw - 56px));
+      height: 2px;
+      background: rgba(255,255,255,.14);
+      overflow: hidden;
+    }
+    .motion-progress-rail span {
+      display: block;
+      height: 100%;
+      width: var(--motion-progress, 0%);
+      background: linear-gradient(90deg, var(--accent), var(--accent-warm), #fff);
+      box-shadow: 0 0 18px rgba(255,77,0,.65);
+      transition: width .08s linear;
+    }
+    .motion-frame-label {
+      position: absolute;
+      right: 30px;
+      bottom: 24px;
+      z-index: 3;
+      color: rgba(255,255,255,.58);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: .16em;
+    }
+
+    /* Bento */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: 1.18fr .82fr;
+      grid-auto-rows: 230px;
+      gap: 18px;
+      margin-top: 56px;
+    }
+    .bento-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,255,255,.08);
+      border-radius: 30px;
+      background-size: cover;
+      background-position: center;
+      cursor: pointer;
+      transition: transform .28s ease, border-color .28s ease, box-shadow .28s ease;
+    }
+    .bento-card:hover { transform: translateY(-6px); border-color: rgba(255,77,0,.54); box-shadow: 0 28px 80px rgba(255,77,0,.13); }
+    .bento-card.large { grid-row: span 2; }
+    .bento-card.wide { grid-column: 1 / -1; }
+    .bento-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.12), rgba(0,0,0,.78));
+    }
+    .bento-content {
+      position: absolute;
+      z-index: 2;
+      left: 24px;
+      right: 24px;
+      bottom: 22px;
+    }
+    .bento-content h3 { font-size: 32px; }
+    .bento-content p { margin: 10px 0 0; color: var(--text-muted); }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: rgba(0,0,0,.74);
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .24s ease;
+    }
+    .modal.is-open { opacity: 1; pointer-events: auto; }
+    .modal-panel {
+      width: min(680px, 100%);
+      padding: 36px;
+      border-radius: 32px;
+      background: linear-gradient(180deg, #171722, #0b0b10);
+      border: 1px solid rgba(255,255,255,.1);
+      box-shadow: 0 44px 160px rgba(0,0,0,.6);
+      transform: scale(.96) translateY(12px);
+      transition: transform .24s ease;
+    }
+    .modal.is-open .modal-panel { transform: none; }
+    .modal-close {
+      float: right;
+      border: 0;
+      background: rgba(255,255,255,.08);
+      color: #fff;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      cursor: pointer;
+    }
+    .modal-panel h3 { margin-top: 22px; }
+    .modal-panel p { color: var(--text-secondary); line-height: 1.8; font-size: 18px; }
+
+    /* Science and finale */
+    .science-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 58px;
+    }
+    .science-grid .stat-card { min-height: 280px; }
+
+    .athlete-grid {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 22px;
+      margin-top: 56px;
+      align-items: stretch;
+    }
+    .profile-panel,
+    .plan-panel {
+      position: relative;
+      overflow: hidden;
+      border-radius: 34px;
+      border: 1px solid rgba(255,255,255,.08);
+      background:
+        radial-gradient(circle at 16% 0%, rgba(255,77,0,.18), transparent 28rem),
+        linear-gradient(180deg, rgba(26,26,46,.78), rgba(8,8,12,.84));
+      backdrop-filter: blur(16px);
+      box-shadow: 0 30px 110px rgba(0,0,0,.36);
+    }
+    .profile-panel { padding: 28px; }
+    .profile-preview {
+      min-height: 100%;
+      background: url('images/profile/running.png') center/cover;
+      transition: background-image .35s ease, filter .35s ease;
+    }
+    .profile-preview::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0,0,0,.15), rgba(0,0,0,.76));
+    }
+    .profile-preview-content {
+      position: absolute;
+      left: 28px;
+      right: 28px;
+      bottom: 28px;
+      z-index: 2;
+    }
+    .profile-preview-content h3 { font-size: clamp(30px, 4vw, 56px); }
+    .profile-preview-content p { color: var(--text-secondary); font-size: 18px; line-height: 1.7; }
+    .form-block { margin-bottom: 24px; }
+    .form-block label,
+    .form-label {
+      display: block;
+      margin-bottom: 12px;
+      color: var(--accent-warm);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .choice-pill {
+      padding: 14px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,.09);
+      background: rgba(255,255,255,.04);
+      color: rgba(255,255,255,.76);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all .22s ease;
+    }
+    .choice-pill:hover,
+    .choice-pill.is-selected {
+      color: #fff;
+      border-color: rgba(255,77,0,.62);
+      background: rgba(255,77,0,.14);
+      box-shadow: 0 0 28px rgba(255,77,0,.12);
+    }
+    .range-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .range-row input[type='range'] { width: 100%; accent-color: var(--accent); }
+    .range-value {
+      min-width: 72px;
+      padding: 9px 12px;
+      border-radius: 999px;
+      text-align: center;
+      color: #fff;
+      font-family: var(--font-mono);
+      background: rgba(255,77,0,.14);
+      border: 1px solid rgba(255,77,0,.28);
+    }
+    .plan-hero {
+      display: grid;
+      grid-template-columns: .78fr 1.22fr;
+      gap: 22px;
+      margin-top: 56px;
+    }
+    .risk-score {
+      padding: 34px;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .risk-number {
+      font-family: var(--font-mono);
+      font-size: clamp(72px, 9vw, 128px);
+      line-height: 1;
+      color: #fff;
+      letter-spacing: -.08em;
+      text-shadow: 0 0 42px rgba(255,77,0,.38);
+    }
+    .risk-number span { color: var(--accent-warm); font-size: .32em; letter-spacing: 0; }
+    .risk-label { color: var(--text-muted); font-family: var(--font-mono); letter-spacing: .12em; text-transform: uppercase; }
+    .plan-list { padding: 26px; display: grid; gap: 14px; }
+    .plan-item {
+      padding: 20px 22px;
+      border-radius: 22px;
+      border: 1px solid rgba(255,255,255,.08);
+      background: rgba(255,255,255,.045);
+    }
+    .plan-item strong { display: block; font-size: 22px; letter-spacing: -.03em; }
+    .plan-item p { margin: 8px 0 0; color: var(--text-secondary); line-height: 1.65; }
+    .profile-summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .profile-summary span {
+      padding: 8px 11px;
+      border-radius: 999px;
+      color: rgba(255,255,255,.72);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      background: rgba(255,255,255,.07);
+      border: 1px solid rgba(255,255,255,.08);
+    }
+
+    #act-10-finale {
+      display: grid;
+      place-items: center;
+      text-align: center;
+      min-height: 130vh;
+    }
+    .final-athlete {
+      position: absolute;
+      inset: 0;
+      background: url('images/ending/finale-runner-sunset.png') center/cover no-repeat;
+      opacity: .58;
+      transform: scale(1.06);
+      filter: saturate(1.15) contrast(1.05);
+    }
+    .final-athlete::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(0,0,0,.68), rgba(0,0,0,.18) 48%, rgba(0,0,0,.58)), linear-gradient(180deg, rgba(0,0,0,.35), transparent 45%, rgba(0,0,0,.7));
+    }
+    .finale-title { position: relative; z-index: 2; }
+    .finale-title h1 { font-size: clamp(64px, 10vw, 144px); }
+    .finale-title p { font-size: 22px; line-height: 1.7; color: var(--text-secondary); }
+    footer {
+      position: relative;
+      z-index: 2;
+      padding: 36px 28px 54px;
+      color: rgba(255,255,255,.45);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      border-top: 1px solid rgba(255,255,255,.06);
+      background: #050507;
+    }
+    footer .section-inner { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; }
+
+    .reveal { opacity: 0; transform: translateY(44px); }
+
+    @media (max-width: 900px) {
+      .site-nav { display: none; }
+      section { padding: 88px 20px; }
+      .hero-grid,
+      .force-parallax-copy { grid-template-columns: 1fr; }
+      .hero-model-wrap { min-height: 460px; }
+      .force-parallax-copy { width: calc(100vw - 36px); align-items: end; padding-bottom: 76px; }
+      .force-step-card { padding: 16px 18px 16px 22px; }
+      .motion-bottom-track { grid-template-columns: repeat(2, 1fr); bottom: 62px; }
+      .motion-step-card { min-height: 104px; padding: 14px; }
+      .motion-parallax-title { top: 74px; }
+      .stats-grid,
+      .science-grid,
+      .athlete-grid,
+      .plan-hero { grid-template-columns: 1fr; }
+      .choice-grid { grid-template-columns: 1fr; }
+      .bento-grid { grid-template-columns: 1fr; grid-auto-rows: 220px; }
+      .bento-card.large, .bento-card.wide { grid-row: span 1; grid-column: auto; }
+      h1 { font-size: clamp(56px, 17vw, 96px); }
+      h2 { font-size: clamp(42px, 13vw, 80px); }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body class="is-locked">
+  <canvas class="ambient-canvas" id="ambientCanvas" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="opening" id="opening" aria-label="入场动画">
+    <video class="opening-video" id="openingVideo" src="videos/ruchangdonghua.mp4" autoplay muted playsinline preload="auto"></video>
+    <button class="opening-skip no-record" id="skipOpening" type="button">SKIP →</button>
+  </div>
+
+  <nav class="site-nav no-record" aria-label="主导航">
+    <div class="brand-mark"><span class="brand-dot"></span> Achilles Tendon</div>
+    <div class="nav-links">
+      <a href="#act-3-strongest">强度</a>
+      <a href="#act-4-force">力量传导</a>
+      <a href="#act-8-prevention">预防</a>
+    </div>
+  </nav>
+
+  <main>
+    <section id="act-2-hero" aria-label="首页 Hero">
+      <div class="energy-line" aria-hidden="true"></div>
+      <div class="section-inner hero-grid">
+        <div class="hero-copy reveal">
+          <p class="eyebrow">THE POWER OF MOVEMENT</p>
+          <h1 class="hero-title">运动的力<br><span class="accent">始于此处</span><small>Every step begins here.</small></h1>
+          <p class="lead">跟腱 Achilles Tendon 是小腿肌肉与足跟之间的能量桥梁。每一次迈步、起跳、冲刺，都从这里开始传递。</p>
+        </div>
+        <div class="hero-model-wrap reveal" id="heroModelWrap" aria-label="跟腱模型交互区域">
+          <div class="hero-model" id="heroModel">
+            <img src="images/hero/energy-hero.png" alt="发光跟腱解剖模型" loading="eager" />
+            <div class="orbital-ring" aria-hidden="true"></div>
+            <div class="model-label">ACHILLES / ENERGY PATH</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-3-strongest" aria-label="人体最强韧的肌腱">
+      <img class="section-bg-img" src="images/anatomy/strongest-bg.png" alt="发光跟腱解剖背景" loading="lazy" />
+      <div class="section-inner">
+        <p class="eyebrow reveal">THE STRONGEST TENDON IN THE HUMAN BODY</p>
+        <h2 class="reveal">人体最强韧<br><span class="accent">的肌腱</span></h2>
+        <p class="lead reveal">它不是静态的组织，而是一条会储存、释放、放大力量的生物弹簧。</p>
+        <div class="stats-grid">
+          <article class="stat-card reveal">
+            <div class="stat-value"><span class="count" data-target="15000" data-format="comma">0</span><span class="stat-unit">N</span></div>
+            <div class="stat-label">最大承载负荷<small>Maximum Load Capacity</small></div>
+          </article>
+          <article class="stat-card reveal">
+            <div class="stat-value"><span class="count" data-target="30">0</span><span class="stat-unit">%</span></div>
+            <div class="stat-label">按重量计算，比钢更强<small>Stronger Than Steel By Weight</small></div>
+          </article>
+          <article class="stat-card reveal">
+            <div class="stat-value"><span class="count" data-target="2">0</span><span class="stat-unit">×</span></div>
+            <div class="stat-label">每一步承受体重<small>Body Weight Every Step</small></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-4-force" aria-label="力量如何传递">
+      <div class="force-parallax-pin" id="forceParallaxPin">
+        <img class="force-sequence-frame" id="forceSequenceFrame" src="images/again/frame_00_delay-0.041s.webp" alt="力量传导滚动序列背景" loading="eager" />
+        <div class="force-parallax-copy">
+          <div class="force-copy-stack">
+            <div>
+              <p class="force-kicker">HOW FORCE IS TRANSFERRED</p>
+              <h2 class="force-parallax-title">力量如何<br><span class="accent">传递</span></h2>
+            </div>
+            <article class="force-step-card is-active" data-index="01" data-force-step="0">
+              <h3>肌肉收缩</h3>
+              <p>小腿三头肌收缩，像发动机点火一样产生初始拉力，为整个传导链输入能量。</p>
+            </article>
+            <article class="force-step-card" data-index="02" data-force-step="1">
+              <h3>跟腱传导</h3>
+              <p>跟腱 Achilles Tendon 像高强度生物缆索，把肌肉力量快速传向足跟，并储存弹性能。</p>
+            </article>
+            <article class="force-step-card" data-index="03" data-force-step="2">
+              <h3>跟骨受力</h3>
+              <p>力量集中到跟骨 Calcaneus，形成足跟抬起的支点，准备把身体推离地面。</p>
+            </article>
+            <article class="force-step-card" data-index="04" data-force-step="3">
+              <h3>地面反作用力</h3>
+              <p>足底向地面施力，地面反作用力把身体向前、向上推进，完成一次高效运动输出。</p>
+            </article>
+          </div>
+        </div>
+        <div class="force-progress-rail" aria-hidden="true"><span id="forceProgressBar"></span></div>
+        <div class="force-frame-label" id="forceFrameLabel">FRAME 00 / 96</div>
+      </div>
+    </section>
+
+    <section id="act-4b-structure" aria-label="跟腱组成结构">
+      <div class="structure-parallax-pin" id="structureParallaxPin">
+        <img class="structure-sequence-frame" id="structureSequenceFrame" src="images/structure/frame_240_delay-0.041s.webp" alt="跟腱组成结构滚动序列背景" loading="eager" />
+        <div class="structure-copy">
+          <p class="eyebrow">THE ARCHITECTURE OF ACHILLES</p>
+          <h2>跟腱的<br><span class="accent">组成结构</span></h2>
+          <div class="structure-copy-panel">
+            <p>跟腱 Achilles Tendon 不是一根简单的“绳子”，而是由平行排列的胶原纤维 Collagen Fibers、纤维束 Fascicles、腱周组织与跟骨止点共同构成的高强度生物缆索。它负责储存、传导并释放运动中的弹性能。</p>
+            <div class="structure-tags"><span>COLLAGEN</span><span>FASCICLES</span><span>SHEATH</span><span>INSERTION</span></div>
+          </div>
+        </div>
+        <div class="structure-progress-rail" aria-hidden="true"><span id="structureProgressBar"></span></div>
+        <div class="structure-frame-label" id="structureFrameLabel">FRAME 240 / 240</div>
+      </div>
+    </section>
+
+    <section id="act-4c-rupture" aria-label="为什么跟腱会断裂">
+      <div class="rupture-parallax-pin" id="ruptureParallaxPin">
+        <img class="rupture-sequence-frame" id="ruptureSequenceFrame" src="images/rupture/frame_120_delay-0.041s.webp" alt="跟腱断裂风险滚动序列背景" loading="eager" />
+        <div class="rupture-copy">
+          <p class="eyebrow">WHEN FORCE EXCEEDS STRUCTURE</p>
+          <h2>为什么跟腱<br><span class="accent">会断裂</span></h2>
+          <div class="rupture-copy-panel">
+            <p>跟腱断裂通常不是一次动作的偶然，而是训练负荷、恢复不足和组织耐受能力失衡后的结果。当微损伤累积超过胶原纤维的修复速度，急停、起跳或冲刺就可能成为最后一击。</p>
+            <div class="rupture-tags"><span>LOAD SPIKE</span><span>MICRO-TEARS</span><span>LOW RECOVERY</span><span>RUPTURE RISK</span></div>
+          </div>
+        </div>
+        <div class="rupture-progress-rail" aria-hidden="true"><span id="ruptureProgressBar"></span></div>
+        <div class="rupture-frame-label" id="ruptureFrameLabel">FRAME 120 / 120</div>
+      </div>
+    </section>
+
+    <section id="act-5-motion" aria-label="运动中的跟腱">
+      <div class="motion-parallax-pin" id="motionParallaxPin">
+        <img class="motion-sequence-frame" id="motionSequenceFrame" src="images/sport/frame_00_delay-0.041s.webp" alt="运动中的跟腱滚动序列背景" loading="eager" />
+        <div class="motion-parallax-title">
+          <p class="eyebrow">ACHILLES IN ACTION</p>
+          <h2>运动中的<br><span class="accent">跟腱</span></h2>
+          <p class="lead">滚动观察不同运动状态下，跟腱承受的力量如何逐级上升。</p>
+        </div>
+        <div class="motion-bottom-track" aria-label="运动状态受力数据">
+          <article class="motion-step-card is-active" data-motion-step="0"><h3>行走</h3><div class="motion-en">Walking</div><div class="motion-load">3× <span>Body Weight</span></div></article>
+          <article class="motion-step-card" data-motion-step="1"><h3>跑步</h3><div class="motion-en">Running</div><div class="motion-load">5× <span>Body Weight</span></div></article>
+          <article class="motion-step-card" data-motion-step="2"><h3>跳跃</h3><div class="motion-en">Jumping</div><div class="motion-load">8× <span>Body Weight</span></div></article>
+          <article class="motion-step-card" data-motion-step="3"><h3>冲刺</h3><div class="motion-en">Sprinting</div><div class="motion-load">10× <span>Body Weight</span></div></article>
+        </div>
+        <div class="motion-progress-rail" aria-hidden="true"><span id="motionProgressBar"></span></div>
+        <div class="motion-frame-label" id="motionFrameLabel">FRAME 00 / 96</div>
+      </div>
+    </section>
+
+    <section id="act-8-prevention" aria-label="运动画像输入">
+      <div class="section-inner">
+        <p class="eyebrow reveal">ATHLETE PROFILE</p>
+        <h2 class="reveal">你的运动画像<br><span class="accent">决定预防策略</span></h2>
+        <p class="lead reveal">选择你最常参与的运动、训练频率和当前状态。下一屏会根据你的输入生成一份跟腱智能预防方案。</p>
+        <div class="athlete-grid">
+          <div class="profile-panel reveal">
+            <div class="form-block">
+              <div class="form-label">运动类型</div>
+              <div class="choice-grid" data-profile-group="sport">
+                <button class="choice-pill is-selected" type="button" data-value="running">跑步 Running</button>
+                <button class="choice-pill" type="button" data-value="basketball">篮球 Basketball</button>
+                <button class="choice-pill" type="button" data-value="badminton">羽毛球 Badminton</button>
+                <button class="choice-pill" type="button" data-value="fitness">力量训练 Fitness</button>
+              </div>
+            </div>
+            <div class="form-block">
+              <label for="frequencyRange">每周运动频率</label>
+              <div class="range-row">
+                <input id="frequencyRange" type="range" min="1" max="7" value="4" data-profile="frequency" />
+                <div class="range-value"><span id="frequencyValue">4</span> 次/周</div>
+              </div>
+            </div>
+            <div class="form-block">
+              <label for="intensityRange">训练强度</label>
+              <div class="range-row">
+                <input id="intensityRange" type="range" min="1" max="10" value="6" data-profile="intensity" />
+                <div class="range-value"><span id="intensityValue">6</span>/10</div>
+              </div>
+            </div>
+            <div class="form-block">
+              <div class="form-label">最近跟腱/脚踝感觉</div>
+              <div class="choice-grid" data-profile-group="pain">
+                <button class="choice-pill is-selected" type="button" data-value="none">无明显不适</button>
+                <button class="choice-pill" type="button" data-value="tight">运动后紧绷</button>
+                <button class="choice-pill" type="button" data-value="morning">晨起僵硬</button>
+                <button class="choice-pill" type="button" data-value="pain">已有疼痛</button>
+              </div>
+            </div>
+          </div>
+          <div class="profile-panel profile-preview reveal">
+            <div class="profile-preview-content">
+              <p class="eyebrow">LIVE INPUT</p>
+              <h3 id="profilePreviewTitle">跑步者 · 中高频训练</h3>
+              <p id="profilePreviewText">你的跟腱主要面对重复冲击与跑量累积。预防重点是负荷递增、离心力量和小腿后侧恢复。</p>
+              <div class="profile-summary" id="profileSummary"><span>Running</span><span>4 次/周</span><span>强度 6/10</span><span>无明显不适</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-9-science" aria-label="智能预防方案">
+      <div class="section-inner">
+        <p class="eyebrow reveal">SMART PREVENTION PLAN</p>
+        <h2 class="reveal">智能预防方案</h2>
+        <p class="lead reveal">基于上一屏运动画像，系统会把风险来源拆解为可执行的热身、力量、恢复与负荷管理策略。</p>
+        <div class="plan-hero">
+          <article class="plan-panel risk-score reveal">
+            <div>
+              <p class="risk-label">Achilles Load Risk</p>
+              <div class="risk-number"><span id="riskScore">62</span><span>%</span></div>
+              <p class="lead" id="riskNarrative">中等偏高风险：建议优先控制训练增量，并加入离心提踵与足踝稳定训练。</p>
+            </div>
+            <div class="profile-summary" id="planSummary"><span>Running</span><span>4 次/周</span><span>强度 6/10</span></div>
+          </article>
+          <div class="plan-panel plan-list reveal" id="preventionPlan">
+            <article class="plan-item"><strong>1. 动态热身 8 分钟</strong><p>慢跑或跳绳 3 分钟 + 小腿动态摆动 + 踝关节绕环，让跟腱逐渐进入承重状态。</p></article>
+            <article class="plan-item"><strong>2. 离心提踵训练</strong><p>每周 3 次，直膝和屈膝提踵各 3 组，重点慢速下降，提高跟腱负荷适应。</p></article>
+            <article class="plan-item"><strong>3. 跑量递增不超过 10%</strong><p>避免突然增加距离、坡度和冲刺比例，让胶原纤维有时间完成修复。</p></article>
+            <article class="plan-item"><strong>4. 训练后恢复窗口</strong><p>运动后 10 分钟低强度放松，小腿后侧轻拉伸，第二天若晨僵明显则降低强度。</p></article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="act-10-finale" aria-label="结尾升华">
+      <div class="final-athlete" aria-hidden="true"></div>
+      <div class="section-inner finale-title reveal">
+        <p class="eyebrow">STRONGER TENDON · STRONGER YOU</p>
+        <h1>更强的肌腱<br><span class="accent">更强的你</span></h1>
+        <p>每一步。每一次跳跃。每一个目标。<br>Every Step. Every Jump. Every Goal.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="section-inner">
+      <span>Achilles Tendon Interactive Science · Competition Prototype</span>
+      <span>Static HTML / GSAP / Canvas / CSS 3D</span>
+    </div>
+  </footer>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-panel">
+      <button class="modal-close" id="modalClose" type="button" aria-label="关闭">×</button>
+      <p class="eyebrow">PREVENTION DETAIL</p>
+      <h3 id="modalTitle">标题</h3>
+      <p id="modalDetail">内容</p>
+    </div>
+  </div>
+
+  <script>
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function resizeCanvas(canvas) {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, width: rect.width, height: rect.height, dpr };
+    }
+
+    function initOpening() {
+      const opening = document.getElementById('opening');
+      const video = document.getElementById('openingVideo');
+      const skip = document.getElementById('skipOpening');
+      let done = false;
+
+      const finish = () => {
+        if (done || !opening) return;
+        done = true;
+        opening.classList.add('is-done');
+        document.body.classList.remove('is-locked');
+        window.setTimeout(() => opening.remove(), 1000);
+        if (window.ScrollTrigger) ScrollTrigger.refresh();
+      };
+
+      skip?.addEventListener('click', finish);
+      if (prefersReducedMotion || !video) { finish(); return; }
+      video.addEventListener('ended', finish, { once: true });
+      video.addEventListener('error', finish, { once: true });
+      video.play?.().catch(() => {
+        skip.style.opacity = '1';
+      });
+      window.setTimeout(finish, 18000);
+    }
+
+    function initTunnelCanvas() {
+      const canvas = document.getElementById('tunnelCanvas');
+      if (!canvas) return;
+      let state = resizeCanvas(canvas);
+      const particles = [];
+      function spawn() {
+        for (let i = 0; i < 5; i++) {
+          particles.push({ angle: Math.random() * Math.PI * 2, radius: Math.random() * 18, speed: 2 + Math.random() * 4, life: 1 });
+        }
+        while (particles.length > 220) particles.shift();
+      }
+      function tick() {
+        const { ctx, width, height } = state;
+        ctx.clearRect(0, 0, width, height);
+        spawn();
+        const cx = width / 2, cy = height / 2;
+        particles.forEach(p => {
+          p.radius += p.speed * (1 + p.radius / 420);
+          p.life -= .006;
+          if (p.life <= 0 || p.radius > Math.hypot(width, height) / 1.6) {
+            p.angle = Math.random() * Math.PI * 2; p.radius = 0; p.speed = 2 + Math.random() * 4; p.life = 1;
+          }
+          const x = cx + Math.cos(p.angle) * p.radius;
+          const y = cy + Math.sin(p.angle) * p.radius;
+          ctx.beginPath();
+          ctx.arc(x, y, Math.max(1, p.radius / 90), 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255, ${90 + Math.floor(p.radius % 120)}, 20, ${Math.max(0, p.life) * .55})`;
+          ctx.fill();
+        });
+        if (document.getElementById('opening')) requestAnimationFrame(tick);
+      }
+      window.addEventListener('resize', () => state = resizeCanvas(canvas));
+      tick();
+    }
+
+    function initAmbientCanvas() {
+      const canvas = document.getElementById('ambientCanvas');
+      let state = resizeCanvas(canvas);
+      const dots = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 1.8 + .4, vx: (Math.random() - .5) * .00025, vy: (Math.random() - .5) * .0002 }));
+      function tick() {
+        const { ctx, width, height } = state;
+        ctx.clearRect(0, 0, width, height);
+        dots.forEach(d => {
+          d.x = (d.x + d.vx + 1) % 1;
+          d.y = (d.y + d.vy + 1) % 1;
+          const x = d.x * width, y = d.y * height;
+          ctx.beginPath();
+          ctx.arc(x, y, d.r, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 112, 34, .22)';
+          ctx.fill();
+        });
+        requestAnimationFrame(tick);
+      }
+      window.addEventListener('resize', () => state = resizeCanvas(canvas));
+      tick();
+    }
+
+    function initHeroTilt() {
+      const wrap = document.getElementById('heroModelWrap');
+      const model = document.getElementById('heroModel');
+      if (!wrap || !model) return;
+      wrap.addEventListener('mousemove', (event) => {
+        const rect = wrap.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width - .5;
+        const y = (event.clientY - rect.top) / rect.height - .5;
+        model.style.transform = `rotateY(${x * 30}deg) rotateX(${-y * 20}deg)`;
+      });
+      wrap.addEventListener('mouseleave', () => model.style.transform = 'rotateY(0deg) rotateX(0deg)');
+    }
+
+    function animateNumber(el) {
+      if (el.dataset.done) return;
+      el.dataset.done = 'true';
+      const target = Number(el.dataset.target || 0);
+      const format = el.dataset.format;
+      const start = performance.now();
+      const duration = 1800;
+      function update(now) {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+        const current = Math.round(target * eased);
+        el.textContent = format === 'comma' ? current.toLocaleString('en-US') : current;
+        if (progress < 1) requestAnimationFrame(update);
+      }
+      requestAnimationFrame(update);
+    }
+
+    function initCounters() {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) animateNumber(entry.target);
+        });
+      }, { threshold: .45 });
+      document.querySelectorAll('.count').forEach(el => observer.observe(el));
+    }
+
+    function initForceParallax() {
+      const frame = document.getElementById('forceSequenceFrame');
+      const progressBar = document.getElementById('forceProgressBar');
+      const label = document.getElementById('forceFrameLabel');
+      const cards = [...document.querySelectorAll('.force-step-card')];
+      if (!frame) return;
+
+      const frameCount = 97;
+      const framePaths = Array.from({ length: frameCount }, (_, index) => {
+        const num = String(index).padStart(2, '0');
+        return `images/again/frame_${num}_delay-0.041s.webp`;
+      });
+
+      const frameCache = framePaths.map(src => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        img.decode?.().catch(() => {});
+        return img;
+      });
+      let currentIndex = -1;
+      let targetIndex = 0;
+      let ticking = false;
+
+      function applyFrame() {
+        ticking = false;
+        if (targetIndex === currentIndex) return;
+        currentIndex = targetIndex;
+        const cached = frameCache[currentIndex];
+        frame.src = cached?.complete ? cached.src : framePaths[currentIndex];
+        if (label) label.textContent = `FRAME ${String(currentIndex).padStart(2, '0')} / 96`;
+      }
+
+      function setForceProgress(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        targetIndex = Math.min(frameCount - 1, Math.round(clamped * (frameCount - 1)));
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(applyFrame);
+        }
+        if (progressBar) progressBar.style.setProperty('--force-progress', `${clamped * 100}%`);
+        const active = Math.min(cards.length - 1, Math.floor(Math.min(.999, clamped) * cards.length));
+        cards.forEach((card, i) => card.classList.toggle('is-active', i === active));
+      }
+
+      window.__setForceParallaxProgress = setForceProgress;
+      setForceProgress(0);
+    }
+
+    function initStructureParallax() {
+      const frame = document.getElementById('structureSequenceFrame');
+      const progressBar = document.getElementById('structureProgressBar');
+      const label = document.getElementById('structureFrameLabel');
+      if (!frame) return;
+
+      const frameCount = 241;
+      const framePaths = Array.from({ length: frameCount }, (_, index) => {
+        const num = String(index).padStart(3, '0');
+        return `images/structure/frame_${num}_delay-0.041s.webp`;
+      });
+      const frameCache = framePaths.map(src => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        img.decode?.().catch(() => {});
+        return img;
+      });
+      let currentIndex = -1;
+      let targetIndex = frameCount - 1;
+      let ticking = false;
+
+      function applyFrame() {
+        ticking = false;
+        if (targetIndex === currentIndex) return;
+        currentIndex = targetIndex;
+        const cached = frameCache[currentIndex];
+        frame.src = cached?.complete ? cached.src : framePaths[currentIndex];
+        if (label) label.textContent = `FRAME ${String(currentIndex).padStart(3, '0')} / 240`;
+      }
+
+      function setStructureProgress(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        targetIndex = Math.max(0, Math.min(frameCount - 1, (frameCount - 1) - Math.round(clamped * (frameCount - 1))));
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(applyFrame);
+        }
+        if (progressBar) progressBar.style.setProperty('--structure-progress', `${clamped * 100}%`);
+      }
+
+      window.__setStructureParallaxProgress = setStructureProgress;
+      setStructureProgress(0);
+    }
+
+    function initRuptureParallax() {
+      const frame = document.getElementById('ruptureSequenceFrame');
+      const progressBar = document.getElementById('ruptureProgressBar');
+      const label = document.getElementById('ruptureFrameLabel');
+      if (!frame) return;
+
+      const frameCount = 121;
+      const framePaths = Array.from({ length: frameCount }, (_, index) => {
+        const num = String(index).padStart(3, '0');
+        return `images/rupture/frame_${num}_delay-0.041s.webp`;
+      });
+      const frameCache = framePaths.map(src => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        img.decode?.().catch(() => {});
+        return img;
+      });
+      let currentIndex = -1;
+      let targetIndex = frameCount - 1;
+      let ticking = false;
+
+      function applyFrame() {
+        ticking = false;
+        if (targetIndex === currentIndex) return;
+        currentIndex = targetIndex;
+        const cached = frameCache[currentIndex];
+        frame.src = cached?.complete ? cached.src : framePaths[currentIndex];
+        if (label) label.textContent = `FRAME ${String(currentIndex).padStart(3, '0')} / 120`;
+      }
+
+      function setRuptureProgress(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        targetIndex = Math.max(0, Math.min(frameCount - 1, (frameCount - 1) - Math.round(clamped * (frameCount - 1))));
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(applyFrame);
+        }
+        if (progressBar) progressBar.style.setProperty('--rupture-progress', `${clamped * 100}%`);
+      }
+
+      window.__setRuptureParallaxProgress = setRuptureProgress;
+      setRuptureProgress(0);
+    }
+
+    function initMotionParallax() {
+      const frame = document.getElementById('motionSequenceFrame');
+      const progressBar = document.getElementById('motionProgressBar');
+      const label = document.getElementById('motionFrameLabel');
+      const cards = [...document.querySelectorAll('.motion-step-card')];
+      const pin = document.getElementById('motionParallaxPin');
+      if (!frame || !pin) return;
+
+      const frameCount = 97;
+      const framePaths = Array.from({ length: frameCount }, (_, index) => {
+        const num = String(index).padStart(2, '0');
+        return `images/sport/frame_${num}_delay-0.041s.webp`;
+      });
+      const frameCache = framePaths.map(src => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.src = src;
+        img.decode?.().catch(() => {});
+        return img;
+      });
+      let currentIndex = -1;
+      let targetIndex = 0;
+      let ticking = false;
+
+      function applyFrame() {
+        ticking = false;
+        if (targetIndex === currentIndex) return;
+        currentIndex = targetIndex;
+        const cached = frameCache[currentIndex];
+        frame.src = cached?.complete ? cached.src : framePaths[currentIndex];
+        if (label) label.textContent = `FRAME ${String(currentIndex).padStart(2, '0')} / 96`;
+      }
+
+      function setMotionProgress(progress) {
+        const clamped = Math.max(0, Math.min(1, progress));
+        targetIndex = Math.min(frameCount - 1, Math.round(clamped * (frameCount - 1)));
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(applyFrame);
+        }
+        pin.style.setProperty('--motion-pan', `${-4 + clamped * 8}%`);
+        if (progressBar) progressBar.style.setProperty('--motion-progress', `${clamped * 100}%`);
+        const active = Math.min(cards.length - 1, Math.floor(Math.min(.999, clamped) * cards.length));
+        cards.forEach((card, i) => card.classList.toggle('is-active', i === active));
+      }
+
+      window.__setMotionParallaxProgress = setMotionProgress;
+      setMotionProgress(0);
+    }
+
+    function initAthleteProfile() {
+      const state = { sport: 'running', pain: 'none', frequency: 4, intensity: 6 };
+      const sportLabels = {
+        running: ['跑步者', 'Running', '重复冲击与跑量累积', 'images/profile/running.png'],
+        basketball: ['篮球爱好者', 'Basketball', '急停急起、跳跃落地与变向', 'images/profile/basketball.png'],
+        badminton: ['羽毛球爱好者', 'Badminton', '弓步启动、后撤蹬地与高频变向', 'images/profile/badminton.png'],
+        fitness: ['力量训练者', 'Fitness', '负重深蹲、提踵和爆发式训练', 'images/profile/fitness.png']
+      };
+      const painLabels = {
+        none: '无明显不适',
+        tight: '运动后紧绷',
+        morning: '晨起僵硬',
+        pain: '已有疼痛'
+      };
+      const profilePreview = document.querySelector('.profile-preview');
+      const profileTitle = document.getElementById('profilePreviewTitle');
+      const profileText = document.getElementById('profilePreviewText');
+      const profileSummary = document.getElementById('profileSummary');
+      const riskScore = document.getElementById('riskScore');
+      const riskNarrative = document.getElementById('riskNarrative');
+      const planSummary = document.getElementById('planSummary');
+      const preventionPlan = document.getElementById('preventionPlan');
+      const frequencyValue = document.getElementById('frequencyValue');
+      const intensityValue = document.getElementById('intensityValue');
+      if (!profileTitle || !preventionPlan) return;
+
+      function getRisk() {
+        const sportBase = { running: 18, basketball: 24, badminton: 21, fitness: 16 }[state.sport];
+        const painAdd = { none: 0, tight: 10, morning: 18, pain: 30 }[state.pain];
+        return Math.min(95, Math.round(sportBase + state.frequency * 5 + state.intensity * 3.2 + painAdd));
+      }
+
+      function buildPlan(risk) {
+        const sport = sportLabels[state.sport][0];
+        const high = risk >= 70;
+        const painAware = state.pain === 'morning' || state.pain === 'pain';
+        const loadAdvice = state.frequency >= 5 || state.intensity >= 8
+          ? '本周避免继续加量，下一周训练量增幅控制在 5–8%，冲刺、跳跃或大重量训练不连续安排。'
+          : '训练量可小幅递增，但每周总量增幅不超过 10%，保留至少 1 天低负荷恢复日。';
+        const warmup = state.sport === 'basketball' || state.sport === 'badminton'
+          ? '动态热身加入侧向滑步、弓步启动和小幅跳落地，逐步唤醒足踝反应。'
+          : state.sport === 'fitness'
+            ? '正式负重前先做踝关节活动、徒手提踵和轻重量热身组，让跟腱逐渐进入张力状态。'
+            : '跑前用 5 分钟慢跑 + 小腿动态摆动 + 踝关节绕环，让跟腱逐渐进入承重状态。';
+        const strength = painAware
+          ? '优先做低痛感等长提踵：每次 30–45 秒 × 4 组；疼痛下降后再进入慢速离心提踵。'
+          : '每周 3 次离心提踵，直膝与屈膝各 3 组，下降阶段保持 3 秒，提升跟腱负荷适应。';
+        const recovery = high
+          ? '训练后 24 小时观察晨僵和压痛。如果第二天明显紧绷，下一次训练降低强度 30%。'
+          : '训练后 8–10 分钟低强度放松，小腿后侧轻拉伸，保持睡眠和补水以促进胶原修复。';
+        return [
+          ['1. 运动专项热身', warmup],
+          ['2. 跟腱力量维护', strength],
+          ['3. 负荷管理规则', loadAdvice],
+          ['4. 恢复与预警', recovery],
+          ['5. 你的重点', `${sport} 的核心风险来自 ${sportLabels[state.sport][2]}。如果出现持续疼痛，请暂停高冲击训练并咨询专业人士。`]
+        ];
+      }
+
+      function render() {
+        if (frequencyValue) frequencyValue.textContent = state.frequency;
+        if (intensityValue) intensityValue.textContent = state.intensity;
+        const [name, english, riskSource, imagePath] = sportLabels[state.sport];
+        const risk = getRisk();
+        const level = risk >= 75 ? '高风险' : risk >= 55 ? '中等偏高风险' : risk >= 38 ? '中等风险' : '低风险';
+        profileTitle.textContent = `${name} · ${state.frequency >= 5 ? '高频' : state.frequency >= 3 ? '中频' : '低频'}训练`;
+        profileText.textContent = `你的跟腱主要面对${riskSource}。预防重点会根据训练频率、强度和当前感觉实时调整。`;
+        if (profilePreview) profilePreview.style.backgroundImage = `url('${imagePath}')`;
+        const summary = [`${english}`, `${state.frequency} 次/周`, `强度 ${state.intensity}/10`, painLabels[state.pain]];
+        profileSummary.innerHTML = summary.map(item => `<span>${item}</span>`).join('');
+        planSummary.innerHTML = summary.slice(0, 3).map(item => `<span>${item}</span>`).join('');
+        riskScore.textContent = risk;
+        riskNarrative.textContent = `${level}：${risk >= 70 ? '优先降低冲击峰值，安排恢复日，并用低痛感力量训练重建跟腱耐受。' : '维持规律热身和力量训练，避免训练量突然跃升。'}`;
+        preventionPlan.innerHTML = buildPlan(risk).map(([title, body]) => `<article class="plan-item"><strong>${title}</strong><p>${body}</p></article>`).join('');
+      }
+
+      document.querySelectorAll('[data-profile-group]').forEach(group => {
+        const key = group.dataset.profileGroup;
+        group.querySelectorAll('.choice-pill').forEach(button => {
+          button.addEventListener('click', () => {
+            state[key] = button.dataset.value;
+            group.querySelectorAll('.choice-pill').forEach(item => item.classList.toggle('is-selected', item === button));
+            render();
+          });
+        });
+      });
+      document.querySelectorAll('[data-profile]').forEach(input => {
+        input.addEventListener('input', () => {
+          state[input.dataset.profile] = Number(input.value);
+          render();
+        });
+      });
+      render();
+    }
+
+    function initModal() {
+      const modal = document.getElementById('modal');
+      const title = document.getElementById('modalTitle');
+      const detail = document.getElementById('modalDetail');
+      const close = document.getElementById('modalClose');
+      document.querySelectorAll('.bento-card').forEach(card => {
+        card.addEventListener('click', () => {
+          title.textContent = card.dataset.title;
+          detail.textContent = card.dataset.detail;
+          modal.classList.add('is-open');
+        });
+      });
+      close.addEventListener('click', () => modal.classList.remove('is-open'));
+      modal.addEventListener('click', (event) => { if (event.target === modal) modal.classList.remove('is-open'); });
+      window.addEventListener('keydown', (event) => { if (event.key === 'Escape') modal.classList.remove('is-open'); });
+    }
+
+    function initScrollAnimations() {
+      if (!window.gsap || !window.ScrollTrigger || prefersReducedMotion) {
+        document.querySelectorAll('.reveal').forEach(el => { el.style.opacity = 1; el.style.transform = 'none'; });
+        return;
+      }
+      gsap.registerPlugin(ScrollTrigger);
+
+      gsap.utils.toArray('.reveal').forEach(el => {
+        gsap.to(el, {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: el, start: 'top 82%' }
+        });
+      });
+
+      gsap.to('.section-bg-img', {
+        y: -140,
+        rotate: -2,
+        ease: 'none',
+        scrollTrigger: { trigger: '#act-3-strongest', start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+
+      ScrollTrigger.create({
+        trigger: '#act-4-force',
+        start: 'top top',
+        end: '+=5200',
+        pin: '#forceParallaxPin',
+        scrub: .75,
+        anticipatePin: 1,
+        onUpdate: self => window.__setForceParallaxProgress?.(self.progress)
+      });
+
+      ScrollTrigger.create({
+        trigger: '#act-4b-structure',
+        start: 'top top',
+        end: '+=5200',
+        pin: '#structureParallaxPin',
+        scrub: .75,
+        anticipatePin: 1,
+        onUpdate: self => window.__setStructureParallaxProgress?.(self.progress)
+      });
+
+      ScrollTrigger.create({
+        trigger: '#act-4c-rupture',
+        start: 'top top',
+        end: '+=4200',
+        pin: '#ruptureParallaxPin',
+        scrub: .75,
+        anticipatePin: 1,
+        onUpdate: self => window.__setRuptureParallaxProgress?.(self.progress)
+      });
+
+      ScrollTrigger.create({
+        trigger: '#act-5-motion',
+        start: 'top top',
+        end: '+=4300',
+        pin: '#motionParallaxPin',
+        scrub: .7,
+        anticipatePin: 1,
+        onUpdate: self => window.__setMotionParallaxProgress?.(self.progress)
+      });
+
+      gsap.to('.final-athlete', {
+        scale: 1,
+        opacity: .52,
+        ease: 'none',
+        scrollTrigger: { trigger: '#act-10-finale', start: 'top bottom', end: 'bottom top', scrub: true }
+      });
+    }
+
+    function init() {
+      initAmbientCanvas();
+      initTunnelCanvas();
+      initOpening();
+      initHeroTilt();
+      initCounters();
+      initForceParallax();
+      initStructureParallax();
+      initRuptureParallax();
+      initMotionParallax();
+      initAthleteProfile();
+      initModal();
+      document.fonts.ready.then(() => requestAnimationFrame(initScrollAnimations));
+      window.__ready = true;
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', init);
+    } else {
+      init();
+    }
+  </script>
+</body>
+</html>

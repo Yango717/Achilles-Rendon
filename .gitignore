@@ -1,0 +1,37 @@
+# Local design/iteration scratch
+.superpowers/
+A/
+B/
+Again/
+Cosequence/
+Sport/
+Video/
+pictures/
+
+# Root-level extracted/temporary frames
+frame_*_delay-*.webp
+
+# Verification screenshots and local outputs
+*verification*.png
+concept-replacement-verification.png
+sequence-transition-verification.png
+act4-*-verification*.png
+act5-*-verification*.png
+profile-image-switch-verification.png
+prevention-flow-verification.png
+structure-page-verification.png
+rupture-page-verification.png
+intro-video-verification.png
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Unused cropped concept assets
+images/concept/
+
+# Misc local generated images
+*.png
+!images/**/*.png
